@@ -55,6 +55,7 @@ Se renderiza la vista ***form-game.client.view.html***, en ella aparece un formu
 El usuario llena el formulario con la información que necesita, los datos están bindeados a las propiedades del objeto ***game*** que está definido como una propiedad del controller (como en la ruta definimos que el controller se llamaría ***self***, podemos usarlo desde la vista usando ***self***). El controller está definido en el archivo ***games.client.controller.js***.
 
 ```javascript
+
 angular
   .module('games')
   .controller('GamesController', GamesController);
@@ -73,5 +74,31 @@ function GamesController ($scope, $state, $window, Authentication, game) {
 
   ...
 ```
-
 #### 5º paso
+El usuario apreta el boton **"Save"** esto ejecuta el método ***save*** del controller:
+
+```javascript
+function save(isValid) {
+  if (!isValid) {
+    $scope.$broadcast('show-errors-check-validity', 'self.form.gameForm');
+    return false;
+  }
+
+  if (self.game._id) {
+    self.game.$update(successCallback, errorCallback);
+  } else {
+    self.game.$save(successCallback, errorCallback);
+  }
+
+  function successCallback(res) {
+    $state.go('games.view', {
+      gameId: res._id
+    });
+  }
+
+  function errorCallback(res) {
+    self.error = res.data.message;
+  }
+}
+```
+Este le delega al ***game*** la responsabilidad de guardarse o actualizarse.
